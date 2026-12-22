@@ -1,0 +1,27 @@
+const paths = {
+  home:'<path d="m3 10 9-7.5 9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
+  review:'<path d="M3 4v6h6M3 10a9 9 0 1 1 .9 6"/> <path d="M12 7v5l3 2"/>',
+  test:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect fill="var(--paper,white)" x="9" y="2" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-5"/>',
+  stats:'<path d="M3 3v18h18M8 16v-4m5 4V6m5 10V9" />',
+  book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  cross:'<path d="m6 6 12 12M6 18 18 6"/>',
+  prev:'<path d="m15 6-6 6 6 6"/>',
+  next:'<path d="m9 6 6 6-6 6"/>',
+  arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  back:'<path d="M20 12H4m6-6-6 6 6 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  flame:'<path d="M11 2c1 6-7 8-7 13a8 8 0 1 0 16 0q0-4-3-7c0 2-1 3-2 3 1-4-1-7-4-9Z"/><path d="M12 22c-5-1-3-5 0-8 3 3 4 7 0 8Z"/>',
+  target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.1"/>',
+  pencil:'<path d="m4 16-1 5 5-1L21 7l-4-4Zm10-10 4 4M4 16l4 4"/>',
+  time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  bulb:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 4h4"/>',
+  phone:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
+  user:'<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  medal:'<circle cx="12" cy="9" r="7"/><path d="m8 15-1 7 5-3 5 3-1-7"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
+  settings:'<path d="m9 4 1-2h4l1 2 2 1 2.4-.2 2 3.5L20 10v4l1.4 1.7-2 3.5L17 19l-2 1-1 2h-4l-1-2-2-1-2.4.2-2-3.5L4 14v-4L2.6 8.3l2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.5"/>',
+  google:'<path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5 5 0 0 1-2.2 3.31v2.76h3.57c2.09-1.92 3.27-4.74 3.27-8.08Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77A6.55 6.55 0 0 1 5.84 14H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14a6.63 6.63 0 0 1 0-4V7.16H2.16a11 11 0 0 0 0 9.68Z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.55 4.2 1.64l3.14-3.14A10.5 10.5 0 0 0 12 1a11 11 0 0 0-9.84 6.16L5.84 10A6.56 6.56 0 0 1 12 5.38Z"/>'
+};
+export const icon=(name,size=20)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${name==='google'?'none':'currentColor'}" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${paths[name]}</svg>`;

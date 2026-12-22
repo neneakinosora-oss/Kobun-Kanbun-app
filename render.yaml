@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: koten-master
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: koten-history
+          property: connectionString
+databases:
+  - name: koten-history
+    region: singapore
+    plan: free
+    databaseName: koten
+    user: koten
+    ipAllowList: []
