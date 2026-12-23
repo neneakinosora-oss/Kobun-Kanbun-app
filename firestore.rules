@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /learners/{uid}/attempts/{id} {
+      function ownsHistory() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow read: if ownsHistory();
+      allow create: if ownsHistory()
+        && id.matches('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+        && request.resource.data.keys().hasAll(['key', 'at', 'ok', 'exam', 'savedAt'])
+        && request.resource.data.keys().hasOnly(['key', 'at', 'ok', 'exam', 'savedAt'])
+        && request.resource.data.key is string
+        && request.resource.data.key.matches('[A-Za-z0-9_:-]{1,96}')
+        && request.resource.data.at is int
+        && request.resource.data.at > 0
+        && request.resource.data.ok is bool
+        && request.resource.data.exam is bool
+        && request.resource.data.savedAt == request.time;
+    }
+  }
+}

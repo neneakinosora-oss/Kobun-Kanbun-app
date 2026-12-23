@@ -357,9 +357,9 @@ function settings(){
 async function signIn(){
   popup('Google ログイン','<p>接続を確認しています…</p>');
   try{
-    const {clientId,user}=await db.profile();
+    const {clientId,user,firebase}=await db.profile();
     if(!modal.open) return;
-    if(!clientId){
+    if(!clientId && !firebase){
       popup('Google ログイン',`<p>この環境では Google ログインがまだ設定されていません。ゲストの学習履歴は端末に保存されます。</p><p class="note">管理者は README に沿って Google クライアント ID とデータベースを設定してください。</p>${btn('close','閉じる','outline')}`);
       return;
     }
@@ -369,7 +369,8 @@ async function signIn(){
     }
     popup('Google ログイン',`<p>同じアカウントを使って、スマートフォンや PC で解答履歴を同期できます。</p>
       ${!db.user && db.events.length?'<label><input type="checkbox" id="copy">ゲストの履歴も取り込む</label>':''}
-      <div id="googleButton"></div>`);
+      <div id="googleButton">${firebase?btn('firebaseLogin',icon('google',18)+'Googleでログイン','outline'):''}</div>`);
+    if(firebase) return;
     if(!window.google?.accounts){
       await new Promise((resolve,reject)=>{
         const script=document.createElement('script');
@@ -400,9 +401,29 @@ async function handle(action){
     case 'install': if(installEvent){await installEvent.prompt();installEvent=null;close()}return;
     case 'login': await signIn();return;
     case 'sync': await db.sync();toast(db.syncState);return;
+    case 'firebaseLogin': {
+      const button=$('[data-action="firebaseLogin"]');
+      button.disabled=true;
+      try{
+        const user=await db.firebase.login();
+        db.switchUser(user,$('#copy')?.checked);
+        close();toast('ログインしました');
+      }catch(error){
+        button.disabled=false;
+        const message={
+          'auth/operation-not-allowed':'FirebaseでGoogleログインを有効にしてください。',
+          'auth/unauthorized-domain':'Firebaseの承認済みドメインにこのサイトを追加してください。'
+        }[error.code];
+        toast(message||'ログインできませんでした。もう一度お試しください。');
+      }
+      return;
+    }
     case 'logout':
       try{
-        await request('logout',{});
+        if(db.user?.id.startsWith('firebase-')){
+          const {firebaseConnection}=await import('./firebase-sync.js');
+          await (await firebaseConnection()).logout();
+        }else await request('logout',{});
         window.google?.accounts?.id?.disableAutoSelect();
         db.switchUser(null); close();toast('ログアウトしました');
       }catch{toast('通信できません。接続後にログアウトしてください。')}

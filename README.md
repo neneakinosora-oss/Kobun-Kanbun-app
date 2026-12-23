@@ -121,3 +121,14 @@ npm run test:browser
 ```
 
 `npm test` は問題データ、選択肢、採点、復習、連続日数、PGlite を使う PostgreSQL 同期 API を確認します。ブラウザテストはローカルに一時サーバーを立て、画面幅、全形式、再開、テスト、記録、オフライン、2ブラウザの同期を確認します。既存の Chromium を使う場合は環境変数 `CHROME_BIN` で実行ファイルを指定できます。Google 認証はテスト用の代替処理を使用します。本番の Google ログインは公開先のオリジン登録後に確認してください。
+
+## 古典MasterのFirebase連携
+
+RenderでPostgreSQLとGoogleクライアントIDの両方が設定されていない場合は、古典Master専用のFirebaseプロジェクト `kotenkanbunapp` をログインと履歴同期に使います。Firebaseのウェブアプリ設定は [public/firebase-sync.js](public/firebase-sync.js) にあります。
+
+1. Firebase Consoleの **Authentication → Sign-in method** で **Google** を有効にします。サポートメールの選択が求められたら指定して保存します。
+2. **Authentication → Settings → Authorized domains** に `kobun-kanbun-app-ig3k.onrender.com` を追加します。
+3. **Firestore Database** で既定のデータベースを作成します。**本番モード**で開始し、「ルール」に [firestore.rules](firestore.rules) の全文を貼り付けて公開します。
+4. Renderの公開URLで同じGoogleアカウントを使い、別ブラウザの「学習記録」に解答結果が表示されることを確認します。
+
+Firestoreではログインした本人だけが自分の解答を読んだり追加したりできます。以前のPostgreSQLアカウントの履歴はFirestoreへ自動移行しません。ゲスト履歴はログイン時に取り込めます。

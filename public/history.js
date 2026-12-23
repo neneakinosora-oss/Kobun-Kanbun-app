@@ -1,3 +1,4 @@
+import {firebaseConnection} from './firebase-sync.js';
 import {merge,aggregate} from './study.js';
 const read = (key,fallback) => {
   try{return JSON.parse(localStorage.getItem('km:'+key))??fallback}catch{return fallback}
@@ -35,7 +36,7 @@ export class History {
     this.events=readEvents(this.owner);
     this.stats=aggregate(this.events);
     this.remote=new Set();
-    this.cursor=0;
+    this.cursor=user?.id.startsWith('firebase-')?null:0;
     this.pending=false;
     this.syncState=user?'同期を待っています':'この端末に保存';
     this.error=false;
@@ -65,6 +66,10 @@ export class History {
   async profile() {
     const info=await request('profile');
     this.clientId=info.clientId;
+    if(info.firebase){
+      this.firebase=await firebaseConnection();
+      info.user=this.firebase.user();
+    }
     if(info.user && this.user?.id!==info.user.id) this.switchUser(info.user);
     else if(!info.user && this.user) {
       this.syncState='同期を再開するには再ログインしてください';
@@ -81,9 +86,12 @@ export class History {
       let more=true;
       while(more) {
         const events=this.events.filter(e=>!this.remote.has(e.id)).slice(0,200);
-        const data=await request('sync',{owner:this.owner,events,since:this.cursor});
+        const payload={owner:this.owner,events,since:this.cursor};
+        const data=this.user.id.startsWith('firebase-')
+          ? await (await firebaseConnection()).sync(payload,this.remote)
+          : await request('sync',payload);
         if(this.generation!==generation) return;
-        for(const e of [...events,...data.events]) this.remote.add(e.id);
+        for(const e of [...(data.sent===false?[]:events),...data.events]) this.remote.add(e.id);
         const before=this.events.length;
         if(data.events.length) this.append(data.events);
         changed ||= before!==this.events.length;

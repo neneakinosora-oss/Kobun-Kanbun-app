@@ -38,7 +38,7 @@ async function verifyGoogle(idToken,audience) {
   const payload = ticket.getPayload();
   return {id:payload.sub, name:payload.name || '学習者'};
 }
-export async function makeServer({db,clientId,verify=verifyGoogle,secure=true}={}) {
+export async function makeServer({db,clientId,verify=verifyGoogle,secure=true,firebase=false}={}) {
   if (db) for(const sql of schema) await db.query(sql);
   const loginEnabled = !!(db && clientId);
   async function api(req,res,path) {
@@ -46,7 +46,7 @@ export async function makeServer({db,clientId,verify=verifyGoogle,secure=true}={
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       res.end(JSON.stringify(data));
     };
-    if(!loginEnabled) return path==='/api/profile'?send(200,{clientId:null}):send(503);
+    if(!loginEnabled) return path==='/api/profile'?send(200,{clientId:null,firebase}):send(503);
     const token = /(?:^|;\s*)koten=([\w-]+)/.exec(req.headers.cookie||'')?.[1];
     const hash = token && digest(token);
     const lookup = async()=>hash && (await db.query(
@@ -99,7 +99,7 @@ export async function makeServer({db,clientId,verify=verifyGoogle,secure=true}={
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy','same-origin-allow-popups');
-    res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com https://kotenkanbunapp.firebaseapp.com; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; img-src 'self' data: https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     try {
       const path = req.url.split('?')[0];
       if(path==='/healthz'){res.end('ok');return}
@@ -123,6 +123,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const {PORT=3000,DATABASE_URL,GOOGLE_CLIENT_ID,NODE_ENV}=process.env;
   const db=DATABASE_URL ? new pg.Pool({connectionString:DATABASE_URL,max:6}) : null;
   db?.on('error',err=>console.error('Database connection error',err.code));
-  const server=await makeServer({db,clientId:GOOGLE_CLIENT_ID,secure:NODE_ENV==='production'});
+  const server=await makeServer({db,clientId:GOOGLE_CLIENT_ID,secure:NODE_ENV==='production'||!!process.env.RENDER, firebase:!!process.env.RENDER});
   server.listen(Number(PORT),'0.0.0.0',()=>console.log('古典Master listening on port',PORT));
 }
