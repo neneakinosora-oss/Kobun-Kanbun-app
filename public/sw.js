@@ -1,4 +1,4 @@
-const CACHE='koten-v2';
+const CACHE='koten-v3';
 const files=['/','/index.html','/style.css','/app.js','/study.js','/icons.js','/history.js','/firebase-sync.js',
   '/manifest.webmanifest','/assets/kobun.webp','/assets/kanbun.webp',
   '/assets/icon.svg','/assets/icon-192.png','/assets/icon-512.png',
