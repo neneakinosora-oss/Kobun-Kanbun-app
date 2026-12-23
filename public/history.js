@@ -101,7 +101,15 @@ export class History {
       this.syncState='同期済み';
     }catch(err){
       if(this.generation!==generation) return;
-      this.syncState=err.message==='401'?'再ログインが必要です':'未同期 ・ 接続後に再試行します';
+      const details={
+        'permission-denied':'同期できません。Firestoreのルールが公開済みか確認してください。',
+        'unauthenticated':'再ログインが必要です。',
+        'not-found':'Firestoreの既定データベースが見つかりません。',
+        'failed-precondition':'Firestoreの設定を確認してください。',
+        'unavailable':'通信できません。接続後に再試行します。'
+      };
+      this.syncState=err.message==='401'?'再ログインが必要です。':
+        details[err.code]||'未同期 ・ 接続後に再試行します';
     }finally{
       if(this.generation===generation) {
         this.pending=false;
