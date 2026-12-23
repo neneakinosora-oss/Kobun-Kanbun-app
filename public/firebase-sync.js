@@ -17,7 +17,7 @@ async function connect() {
   const [appSdk, authSdk, store] = await Promise.all([
     import('https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js')
+    import('https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore-lite.js')
   ]);
   const app = appSdk.getApps()[0] || appSdk.initializeApp(config);
   const auth = authSdk.getAuth(app);
@@ -45,7 +45,7 @@ async function connect() {
       ];
       // Read server data first. Local events already stored on another device are
       // imported by their ID, including events copied from a guest session twice.
-      const page = await store.getDocsFromServer(store.query(attempts, ...constraints));
+      const page = await store.getDocs(store.query(attempts, ...constraints));
       const remote = page.docs.map(doc => {
         const { key, at, ok, exam } = doc.data();
         return {id: doc.id, key, at, ok, exam};
